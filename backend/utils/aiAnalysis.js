@@ -1,11 +1,24 @@
 const Groq = require("groq-sdk");
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY,
-});
+// Create the Groq client only when a key is set, so the server still starts without one
+let groq = null;
+function getGroqClient() {
+  if (!process.env.GROQ_API_KEY) return null;
+  if (!groq) {
+    groq = new Groq({ apiKey: process.env.GROQ_API_KEY, timeout: 15000, maxRetries: 1 });
+  }
+  return groq;
+}
+
+const MAX_CODE_FOR_AI = 8000; // characters sent to the AI, keeps requests small
 
 exports.analyzeCodeWithAI = async (code, language) => {
   if (!code || code.trim().length < 5) return [];
+
+  const groq = getGroqClient();
+  if (!groq) return []; // AI analysis disabled (no GROQ_API_KEY)
+
+  code = code.slice(0, MAX_CODE_FOR_AI);
 
   const prompt = `
 You are a senior software engineer and security expert.
@@ -58,7 +71,8 @@ ${code}
       throw new Error("Invalid JSON from Groq");
     }
 
-    return JSON.parse(text.slice(start, end + 1));
+    const issues = JSON.parse(text.slice(start, end + 1));
+    return Array.isArray(issues) ? issues : [];
   } catch (error) {
     console.error("Groq AI analysis error:", error.message);
 

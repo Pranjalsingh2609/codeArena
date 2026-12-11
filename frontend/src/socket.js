@@ -1,8 +1,7 @@
 import { io } from "socket.io-client";
+import { BACKEND_URL } from "./config";
 
-const SOCKET_URL = "https://codearena123.duckdns.org";
-
-export const socket = io(SOCKET_URL, {
+export const socket = io(BACKEND_URL, {
   transports: ["websocket", "polling"],
   auth: {
     token: localStorage.getItem("token"),

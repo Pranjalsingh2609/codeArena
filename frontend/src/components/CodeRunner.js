@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { BACKEND_URL } from "../config";
 
 const CodeRunner = ({ code, language, setOutput }) => {
   const [loading, setLoading] = useState(false);
@@ -6,7 +7,7 @@ const CodeRunner = ({ code, language, setOutput }) => {
   const [showInput, setShowInput] = useState(false);
   const [analysis, setAnalysis] = useState("");
 
-  const BASE_URL = "https://codearena123.duckdns.org";
+  const BASE_URL = BACKEND_URL;
 
   const runCode = useCallback(async () => {
     if (loading) return;
@@ -33,11 +34,13 @@ const CodeRunner = ({ code, language, setOutput }) => {
         }),
       });
 
-      if (!res.ok) {
-        throw new Error("Server error");
-      }
+      const data = await res.json().catch(() => ({}));
 
-      const data = await res.json();
+      if (!res.ok) {
+        // e.g. "Too many runs" or "Unsupported language" from the server
+        setOutput(data.output || `❌ Server error (${res.status})`);
+        return;
+      }
 
       if (!input && (!data.output || data.output.trim() === "")) {
         setShowInput(true);

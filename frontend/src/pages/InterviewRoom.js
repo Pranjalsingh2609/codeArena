@@ -24,8 +24,10 @@ const InterviewRoom = () => {
   const chatRef = useRef(null);
 
   useEffect(() => {
-    // Join room
-    socket.emit("join-room", { roomId, username });
+    // Join room (and join again automatically after a dropped connection)
+    const joinRoom = () => socket.emit("join-room", { roomId, username });
+    joinRoom();
+    socket.on("connect", joinRoom);
 
     // Clear old listeners
     const events = [
@@ -77,7 +79,10 @@ const InterviewRoom = () => {
       );
     });
 
-    return () => events.forEach((e) => socket.off(e));
+    return () => {
+      events.forEach((e) => socket.off(e));
+      socket.off("connect", joinRoom);
+    };
   }, [roomId, username]);
 
   // Auto-scroll chat
