@@ -30,6 +30,7 @@ const Home = () => {
       justifyContent: "center",
       alignItems: "center",
       padding: "24px",
+      boxSizing: "border-box",
       background:
         "radial-gradient(circle at top left, #1e3a8a 0%, #0f172a 38%, #020617 100%)",
       fontFamily: "'Inter', 'Segoe UI', sans-serif",

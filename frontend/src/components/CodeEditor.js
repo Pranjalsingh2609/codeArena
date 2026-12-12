@@ -219,7 +219,7 @@ const CodeEditor = ({ code, setCode, roomId, language }) => {
 };
 const styles = {
   container: {
-    height: "100vh",
+    height: "100%",
     width: "100%",
     display: "flex",
     flexDirection: "column",
@@ -287,6 +287,8 @@ const styles = {
 
   editorWrapper: {
     flex: 1,
+    minHeight: 0,
+    overflow: "hidden",
   },
 
   footer: {
