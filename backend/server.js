@@ -120,4 +120,5 @@ const PORT = process.env.PORT || 5000;
 
 server.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
+  console.log(`▶️ Run Code mode: ${process.env.CODE_RUNNER === "docker" ? "docker" : "local"}`);
 });

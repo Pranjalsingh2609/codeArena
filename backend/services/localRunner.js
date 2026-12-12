@@ -7,7 +7,8 @@
 //  - wall-clock time limit per language; the whole process group is killed on timeout
 //  - CPU-time, file-size and process-count limits (ulimit)
 //  - runs as a separate unprivileged user when the server runs as root,
-//    so user code cannot read the server's secrets (e.g. GROQ_API_KEY)
+//    so user code cannot read the server's secrets (e.g. GROQ_API_KEY);
+//    on a Linux server it refuses to run code at all if it can't do that
 //  - empty environment (no secrets passed to user code)
 //  - output capped, limited number of runs at the same time
 
@@ -59,10 +60,20 @@ function getRunAs() {
     if (!probe.error && probe.status === 0) {
       runAsCache = { uid: RUNNER_UID, gid: RUNNER_GID };
     } else {
-      console.warn("⚠️ Cannot switch to runner user; running code as the server user.");
+      console.warn("⚠️ Cannot switch to the unprivileged runner user.");
     }
   }
   return runAsCache;
+}
+
+// On a Linux server, only run code as the separate unprivileged "runner" user
+// (the Docker image creates it). Otherwise a submitted program would act as the
+// server's own user - on a VM that user can often use sudo and take over the server.
+// On a VM use CODE_RUNNER=docker instead. ALLOW_UNSANDBOXED_RUNS=true is for local testing only.
+function sandboxReady() {
+  if (process.platform !== "linux") return true; // local development on Windows / macOS
+  if (process.env.ALLOW_UNSANDBOXED_RUNS === "true") return true;
+  return getRunAs() !== null;
 }
 
 function cleanup(dir) {
@@ -75,6 +86,13 @@ const runCode = (code, language, input = "") =>
   new Promise((resolve) => {
     const lang = LANGUAGES[language];
     if (!lang) return resolve("❌ Unsupported language");
+
+    if (!sandboxReady()) {
+      console.error(
+        "⛔ Run Code refused: can't run code as the unprivileged runner user. Set CODE_RUNNER=docker on this server."
+      );
+      return resolve("❌ Run Code is not available on this server right now.");
+    }
 
     if (activeRuns >= MAX_CONCURRENT) {
       return resolve("⏳ Server is busy running other code. Please try again in a few seconds.");

@@ -85,8 +85,11 @@ cd "$APP_DIR/backend"
 npm ci --omit=dev || npm install --omit=dev
 
 # 6. Backend settings (.env stays only on the server, never on GitHub)
+#    CODE_RUNNER=docker runs submitted code in locked-down Docker containers.
+#    Without it, code would run directly on this server as your user (who can use sudo).
 cat > .env <<EOF
 PORT=${APP_PORT}
+CODE_RUNNER=docker
 GROQ_API_KEY=${GROQ_API_KEY}
 EOF
 chmod 600 .env

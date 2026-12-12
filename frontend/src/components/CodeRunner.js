@@ -7,8 +7,6 @@ const CodeRunner = ({ code, language, setOutput }) => {
   const [showInput, setShowInput] = useState(false);
   const [analysis, setAnalysis] = useState("");
 
-  const BASE_URL = BACKEND_URL;
-
   const runCode = useCallback(async () => {
     if (loading) return;
 
@@ -22,7 +20,7 @@ const CodeRunner = ({ code, language, setOutput }) => {
     setAnalysis("");
 
     try {
-      const res = await fetch(`${BASE_URL}/api/run`, {
+      const res = await fetch(`${BACKEND_URL}/api/run`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
